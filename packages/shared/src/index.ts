@@ -10,3 +10,5 @@ export * from "./domain/elastic-search";
 export * from "./domain/csv";
 export * from "./domain/templates";
 export * from "./validation/schemas";
+
+export * from "./domain/app-update";

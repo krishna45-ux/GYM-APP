@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { useColorScheme } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { AppLockGate } from "@/components/app-lock-gate";
+import { AppUpdateGate } from "@/components/app-update-gate";
 import { AppButton } from "@/components/ui/button";
 import { SurfaceCard } from "@/components/ui/card";
 import { LoadingState } from "@/components/ui/state-view";
@@ -206,11 +207,13 @@ export default function RootLayout() {
         <ThemeProvider value={navTheme}>
           <StatusBar style={resolvedScheme === "dark" ? "light" : "dark"} />
           <QueryClientProvider client={queryClient}>
-            <AuthProvider>
-              <AppLockGate>
-                <RootNavigator />
-              </AppLockGate>
-            </AuthProvider>
+            <AppUpdateGate>
+              <AuthProvider>
+                <AppLockGate>
+                  <RootNavigator />
+                </AppLockGate>
+              </AuthProvider>
+            </AppUpdateGate>
           </QueryClientProvider>
         </ThemeProvider>
       </ThemePreferenceContext>

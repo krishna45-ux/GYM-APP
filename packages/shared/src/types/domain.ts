@@ -303,3 +303,28 @@ export interface MonthlyReportSummary {
   paymentCount: number;
   collectionByMethod: Record<PaymentMethod, number>;
 }
+
+export type AppReleaseKey = "owner_app" | "super_admin_app";
+
+export interface AppReleaseConfig {
+  app_key: AppReleaseKey;
+  latest_version_code: number;
+  latest_version_name: string;
+  min_supported_version_code: number;
+  force_update: boolean;
+  apk_download_url: string | null;
+  update_title: string;
+  update_message: string;
+  updated_by?: string | null;
+  updated_at?: string;
+}
+
+export type AppUpdateStatus = "up_to_date" | "soft_update" | "force_update";
+
+export interface AppUpdateEvaluation {
+  status: AppUpdateStatus;
+  installedVersionCode: number;
+  hasDownloadUrl: boolean;
+  config: AppReleaseConfig | null;
+}
+

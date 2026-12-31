@@ -2,6 +2,7 @@ import { formatDateDisplay, formatINR } from "@gymkhata/shared";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, Linking, Pressable, ScrollView, Switch, View } from "react-native";
+import { useAppUpdate } from "@/components/app-update-gate";
 import { AppButton } from "@/components/ui/button";
 import { SurfaceCard } from "@/components/ui/card";
 import { FormField } from "@/components/ui/input";
@@ -29,6 +30,8 @@ export function SettingsScreen() {
   const palette = useAppPalette();
   const { preference, setPreference } = useThemePreference();
   const { gymContext, signOut } = useAuth();
+  const { buildInfo, evaluation, checking, checkForUpdates, openDownload } =
+    useAppUpdate();
   const { gym, kpis } = useGymWorkspace();
   const invalidate = useInvalidateWorkspace();
 
@@ -421,6 +424,54 @@ export function SettingsScreen() {
         onPress={() => router.push("/privacy")}
       />
 
+      <SurfaceCard style={{ gap: spacing.sm }}>
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: spacing.sm,
+          }}
+        >
+          <View style={{ flex: 1 }}>
+            <ThemedText variant="headline">App Version & Updates</ThemedText>
+            <ThemedText variant="caption" muted tabularNums>
+              Installed: v{buildInfo.versionName} (Build {buildInfo.versionCode})
+            </ThemedText>
+          </View>
+          <StatusBadge
+            label={
+              evaluation.status === "up_to_date"
+                ? "Up to Date"
+                : `v${evaluation.config?.latest_version_name ?? "New"} Ready`
+            }
+            tone={evaluation.status === "up_to_date" ? "green" : "info"}
+          />
+        </View>
+        <View style={{ flexDirection: "row", gap: spacing.sm }}>
+          {evaluation.status !== "up_to_date" ? (
+            <AppButton
+              title="Download APK"
+              size="sm"
+              sf="square.and.arrow.down"
+              md="download"
+              style={{ flex: 1 }}
+              onPress={() => void openDownload()}
+            />
+          ) : null}
+          <AppButton
+            title="Check for Updates"
+            size="sm"
+            variant="secondary"
+            sf="arrow.clockwise"
+            md="refresh"
+            loading={checking}
+            style={{ flex: 1 }}
+            onPress={() => void checkForUpdates({ userInitiated: true })}
+          />
+        </View>
+      </SurfaceCard>
+
       <AppButton
         title="Sign Out"
         variant="secondary"
@@ -462,7 +513,7 @@ export function SettingsScreen() {
       </SurfaceCard>
 
       <ThemedText variant="caption" muted style={{ textAlign: "center" }}>
-        GymKhata v0.1.0 • Digital Gym Register
+        GymKhata v{buildInfo.versionName} (Build {buildInfo.versionCode}) • Digital Gym Register
       </ThemedText>
     </ScrollView>
   );
