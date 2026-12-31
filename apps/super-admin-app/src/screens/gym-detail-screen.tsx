@@ -2,11 +2,10 @@ import {
   DEFAULT_SAAS_PLANS,
   formatDateDisplay,
   formatINR,
-  type SubscriptionPlanCode,
 } from "@gymkhata/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -64,20 +63,21 @@ export function GymDetailScreen() {
     queryFn: () => fetchGymSaasPayments(id!),
   });
 
-  const planOptions = useMemo(() => {
-    const live = plansQuery.data ?? [];
-    if (live.length > 0) {
-      return live.map((pl) => ({
-        code: pl.code,
-        label: pl.name.replace(" (30 Days)", ""),
-        price: pl.monthly_price_inr,
-      }));
+  const singlePlan = useMemo(() => {
+    const live = plansQuery.data?.[0];
+    if (live) {
+      return {
+        code: live.code,
+        label: live.name,
+        price: live.monthly_price_inr,
+      };
     }
-    return DEFAULT_SAAS_PLANS.map((pl) => ({
-      code: pl.code,
-      label: pl.name.replace(" (30 Days)", ""),
-      price: pl.monthlyPriceInr,
-    }));
+    const fallback = DEFAULT_SAAS_PLANS.find((pl) => pl.code === "basic");
+    return {
+      code: fallback?.code ?? "basic",
+      label: fallback?.name ?? "Basic",
+      price: fallback?.monthlyPriceInr ?? 299,
+    };
   }, [plansQuery.data]);
 
   const gym = detailQuery.data ?? null;
@@ -85,15 +85,22 @@ export function GymDetailScreen() {
   const [trialDays, setTrialDays] = useState("30");
   const [approvalNotes, setApprovalNotes] = useState("");
 
-  const [planCode, setPlanCode] = useState<SubscriptionPlanCode>("basic");
   const [durationDays, setDurationDays] = useState("30");
-  const [amountPaid, setAmountPaid] = useState("299");
+  const [amountPaid, setAmountPaid] = useState(String(singlePlan.price));
+  const amountSyncedRef = useRef(false);
   const [method, setMethod] = useState<"upi" | "bank_transfer" | "cash" | "other">(
     "upi"
   );
   const [referenceNo, setReferenceNo] = useState("");
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!amountSyncedRef.current && plansQuery.data?.[0]) {
+      amountSyncedRef.current = true;
+      setAmountPaid(String(plansQuery.data[0].monthly_price_inr));
+    }
+  }, [plansQuery.data]);
 
   if (detailQuery.isLoading && !gym) {
     return (
@@ -235,7 +242,7 @@ export function GymDetailScreen() {
     try {
       await activateGymSubscription({
         gymId: gym.id,
-        planCode,
+        planCode: singlePlan.code,
         durationDays: Math.max(1, Math.trunc(Number(durationDays) || 30)),
         amountPaidInr: Math.max(0, Number(amountPaid) || 0),
         method,
@@ -245,9 +252,7 @@ export function GymDetailScreen() {
       setReferenceNo("");
       setNotes("");
       await refreshAll();
-      const selectedLabel =
-        planOptions.find((opt) => opt.code === planCode)?.label ?? planCode;
-      Alert.alert("Activated", `${gym.name} updated to ${selectedLabel}.`);
+      Alert.alert("Activated", `${gym.name} updated to ${singlePlan.label}.`);
     } catch (err) {
       Alert.alert(
         "Error",
@@ -712,37 +717,28 @@ export function GymDetailScreen() {
         </>
       ) : null}
 
-      {/* Activate / Upgrade */}
-      <AdminSectionHeader title="Activate or Upgrade Plan" />
+      {/* Activate / Renew */}
+      <AdminSectionHeader title="Activate or Renew Plan" />
       <AdminCard style={{ gap: 12 }}>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-          {planOptions.map((opt) => (
-            <Pressable
-              key={opt.code}
-              onPress={() => {
-                setPlanCode(opt.code);
-                setAmountPaid(String(opt.price));
-              }}
-              style={{
-                backgroundColor: planCode === opt.code ? p.accent : p.surfaceAlt,
-                borderColor: planCode === opt.code ? p.accent : p.border,
-                borderWidth: 1,
-                borderRadius: 10,
-                paddingHorizontal: 12,
-                paddingVertical: 8,
-              }}
-            >
-              <AdminText
-                variant="caption"
-                style={{
-                  color: planCode === opt.code ? "#FFFFFF" : p.text,
-                  fontWeight: "700",
-                }}
-              >
-                {opt.label} ({formatINR(opt.price)})
-              </AdminText>
-            </Pressable>
-          ))}
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
+            backgroundColor: p.surfaceAlt,
+            borderColor: p.border,
+            borderWidth: 1,
+            borderRadius: 10,
+            paddingHorizontal: 12,
+            paddingVertical: 10,
+          }}
+        >
+          <AdminText variant="subhead" style={{ fontWeight: "700" }}>
+            {singlePlan.label}
+          </AdminText>
+          <AdminText variant="subhead" tabular style={{ color: p.accent, fontWeight: "700" }}>
+            {formatINR(singlePlan.price)} / mo
+          </AdminText>
         </View>
 
         <View style={{ flexDirection: "row", gap: 10 }}>

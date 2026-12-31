@@ -20,7 +20,7 @@ export default function AdminTabsLayout() {
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="(plans)">
           <NativeTabs.Trigger.Icon sf="slider.horizontal.3" md="tune" />
-          <NativeTabs.Trigger.Label>Plans</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Label>Plan</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="(updates)">
           <NativeTabs.Trigger.Icon sf="arrow.down.circle.fill" md="system_update" />

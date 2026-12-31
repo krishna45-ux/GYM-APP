@@ -103,10 +103,7 @@ export function PlansAdminScreen() {
         />
       }
     >
-      <AdminSectionHeader
-        title="SaaS Subscription Tiers"
-        right={`${(plansQuery.data ?? []).length} tiers`}
-      />
+      <AdminSectionHeader title="Subscription Plan" right="Single plan" />
 
       {plansQuery.isLoading && !plansQuery.data ? (
         <ActivityIndicator color={p.accent} style={{ paddingVertical: 24 }} />
@@ -126,7 +123,7 @@ export function PlansAdminScreen() {
         </AdminCard>
       ) : null}
 
-      {(plansQuery.data ?? []).map((plan) => (
+      {(plansQuery.data ?? []).slice(0, 1).map((plan) => (
         <AdminCard key={plan.id} style={{ gap: 10 }}>
           <View
             style={{
@@ -185,7 +182,7 @@ export function PlansAdminScreen() {
           </View>
 
           <AdminButton
-            title="Configure Plan"
+            title="Edit Plan"
             variant="secondary"
             size="sm"
             sf="slider.horizontal.3"
@@ -194,6 +191,15 @@ export function PlansAdminScreen() {
           />
         </AdminCard>
       ))}
+
+      {!plansQuery.isLoading && !plansQuery.error && (plansQuery.data ?? []).length === 0 ? (
+        <AdminCard style={{ gap: 8 }}>
+          <AdminText variant="headline">No Plan Configured</AdminText>
+          <AdminText variant="subhead" muted>
+            Seed the default plan in Supabase to manage pricing and limits here.
+          </AdminText>
+        </AdminCard>
+      ) : null}
 
       {editing ? (
         <AdminCard style={{ gap: 12, borderColor: p.accent, borderWidth: 1.5 }}>

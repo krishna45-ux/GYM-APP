@@ -129,7 +129,8 @@ export async function fetchSubscriptionPlans(): Promise<SubscriptionPlan[]> {
   const { data, error } = await supabase
     .from("subscription_plans")
     .select("*")
-    .order("monthly_price_inr", { ascending: true });
+    .eq("code", "basic")
+    .limit(1);
   if (error) throw new Error(error.message);
   return (data ?? []) as SubscriptionPlan[];
 }

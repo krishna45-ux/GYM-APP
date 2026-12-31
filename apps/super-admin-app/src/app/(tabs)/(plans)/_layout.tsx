@@ -12,7 +12,7 @@ export default function PlansStack() {
         headerTintColor: p.text,
       }}
     >
-      <Stack.Screen name="plans" options={{ title: "SaaS Plans" }} />
+      <Stack.Screen name="plans" options={{ title: "Subscription Plan" }} />
     </Stack>
   );
 }
