@@ -1,0 +1,4 @@
+-- Optional local seed helper.
+-- Subscription plans are seeded automatically via 202612290004_seed_plans.sql.
+-- To promote a test user into Super Admin after signing up:
+-- update public.user_profiles set role = 'super_admin', gym_id = null where email = 'admin@gymkhata.app';

@@ -1,0 +1,74 @@
+{
+  "expo": {
+    "name": "GymKhata",
+    "slug": "gymkhata",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "gymkhata",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.gymkhata.owner",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Use Face ID to quickly unlock GymKhata business records.",
+        "NSPhotoLibraryUsageDescription": "Select member profile photos or gym logo.",
+        "NSCameraUsageDescription": "Take a member profile photo during registration."
+      }
+    },
+    "android": {
+      "package": "com.gymkhata.owner",
+      "versionCode": 2,
+      "softwareKeyboardLayoutMode": "resize",
+      "adaptiveIcon": {
+        "backgroundColor": "#651A1F",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow GymKhata to unlock using Face ID."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow GymKhata to access photos for member profiles and gym logo.",
+          "cameraPermission": "Allow GymKhata to take member profile photos."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#8B1E24"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#651A1F",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 160
+        }
+      ],
+      "expo-sharing",
+      "@react-native-community/datetimepicker"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

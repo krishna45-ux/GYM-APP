@@ -1,0 +1,18 @@
+{
+  "name": "gymkhata-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.20.0",
+  "engines": {
+    "node": ">=20.19.4"
+  },
+  "scripts": {
+    "test": "pnpm --filter @gymkhata/shared test",
+    "typecheck": "pnpm -r typecheck",
+    "owner": "pnpm --filter @gymkhata/owner-app start",
+    "admin": "pnpm --filter @gymkhata/super-admin-app start"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.2"
+  }
+}
